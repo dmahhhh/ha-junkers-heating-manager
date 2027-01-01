@@ -20,6 +20,17 @@
     "sensor": {
       "heating_zones": {
         "name": "Aktiv heizende Zonen"
+      },
+      "status": {
+        "name": "Junkers Betriebszustand",
+        "state": {
+          "flame": "Flamme aktiv",
+          "pump_only": "Nur Pumpe",
+          "idle": "Ruhe"
+        }
+      },
+      "delta": {
+        "name": "Junkers Vorlaufabweichung"
       }
     }
   }

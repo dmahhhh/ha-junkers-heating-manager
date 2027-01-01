@@ -1,6 +1,6 @@
 # Junkers Heating Manager
 
-Eine Home-Assistant-Integration zur Beobachtung von Heizzonen. Version 0.1.0 ist ein erster Baustein der Stufe C0. Sie sendet keine Befehle an Thermostate, MQTT oder die Therme.
+Eine Home-Assistant-Integration zur Beobachtung von Heizzonen. Version 0.2.0 ist ein erster Baustein der Stufe C0. Sie sendet keine Befehle an Thermostate, MQTT oder die Therme.
 
 ## Installation über HACS
 
@@ -10,7 +10,18 @@ Eine Home-Assistant-Integration zur Beobachtung von Heizzonen. Version 0.1.0 ist
 4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **Junkers Heating Manager** suchen.
 5. Pro Raum genau eine Klimaentität auswählen, zum Beispiel die Tado-Zone. Einzelne Heizkörper desselben Raums nicht zusätzlich auswählen. Für eine andere Auswahl den Eintrag entfernen und neu einrichten.
 
-## Was bedeutet der Sensor?
+## Cerasmarter ab 0.2.0
+
+Beim Laden erkennt die Integration ein einzelnes über MQTT Discovery registriertes Cerasmarter-Gerät anhand seiner MQTT-Kennungen für Vorlauf, Sollwert und Flamme. Die Namen der Entitäten sind frei wählbar. Bei mehreren passenden Geräten oder fehlenden Pflichtquellen bleibt nur der Zonensensor aktiv. Nach einem späteren Hinzufügen oder Umbenennen die Integration neu laden. Nach einem Code-Update Home Assistant neu starten. Die bestehende Zonenauswahl bleibt erhalten.
+
+- **Junkers Betriebszustand** zeigt Flamme aktiv, nur Pumpe oder Ruhe. Eine Flamme allein verrät nicht, ob gerade der Speicher geladen wird. Bei unbekannter Flamme oder unklarem Pumpenstatus ohne Flamme ist der Zustand nicht verfügbar.
+- **Junkers Vorlaufabweichung** erfasst Ist minus Soll in Kelvin als Messreihe. Bei 35 °C Ist und 37 °C Soll ergibt sich −2 K. Fehlt einer der beiden Werte, gibt es keinen Messpunkt.
+
+Die Attribute des Betriebszustands enthalten die letzten Meldungen. Temperaturen in °C sind `feed` (Vorlauf), `target` (Soll), `maximum`, `outside`, `water` und `water_target`. Weitere Felder sind `flame`, `pump`, `operation` (Heizbetrieb), `hot_water` und `error` (Fehlercode). `missing` nennt fehlende Werte und `sources` die Quellentitäten.
+
+Für Zeitreihen der Rohdaten die Originalentitäten in **Verlauf** auswählen. Home Assistant zeichnet Änderungen gemäß den lokalen Recorder-Einstellungen auf. Die Integration ändert diese Einstellungen nicht, erfasst keine rückwirkenden Daten und erkennt keine veralteten MQTT-Werte, die weiterhin als gültig gemeldet werden.
+
+## Was bedeutet der Zonensensor?
 
 Der Sensor zählt ausgewählte Klimaentitäten mit `hvac_action=heating`. Er reagiert auf Zustandsänderungen. Die Attribute listen heizende und nicht auswertbare Entitäten auf. Bei einer Teilauswertung zählt er nur bekannte Meldungen. Fehlen alle Meldungen, ist der Sensor nicht verfügbar. Bei einer unterbrochenen Verbindung können alte Meldungen erhalten bleiben. Eine Alterserkennung ist noch nicht enthalten.
 

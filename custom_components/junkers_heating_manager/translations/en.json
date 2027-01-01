@@ -20,6 +20,17 @@
     "sensor": {
       "heating_zones": {
         "name": "Zones reporting heating"
+      },
+      "status": {
+        "name": "Junkers operating state",
+        "state": {
+          "flame": "Flame active",
+          "pump_only": "Pump only",
+          "idle": "Idle"
+        }
+      },
+      "delta": {
+        "name": "Junkers flow temperature deviation"
       }
     }
   }
