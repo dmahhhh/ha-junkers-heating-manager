@@ -1,0 +1,16 @@
+{
+  "domain": "junkers_heating_manager",
+  "name": "Junkers Heating Manager",
+  "codeowners": [
+    "@dmahhhh"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "climate"
+  ],
+  "documentation": "https://github.com/dmahhhh/ha-junkers-heating-manager",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/dmahhhh/ha-junkers-heating-manager/issues",
+  "version": "0.1.0"
+}

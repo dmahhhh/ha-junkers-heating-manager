@@ -1,0 +1,26 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Junkers Heating Manager",
+        "description": "Select one climate entity per room. Only heating activity is observed.",
+        "data": {
+          "zones": "Heating zones"
+        }
+      }
+    },
+    "error": {
+      "empty": "Select at least one zone."
+    },
+    "abort": {
+      "already_configured": "Already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "heating_zones": {
+        "name": "Zones reporting heating"
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Junkers Heating Manager",
+        "description": "Wähle pro Raum eine Klimaentität. Die Integration liest nur den Heizstatus.",
+        "data": {
+          "zones": "Heizzonen"
+        }
+      }
+    },
+    "error": {
+      "empty": "Wähle mindestens eine Zone."
+    },
+    "abort": {
+      "already_configured": "Die Integration ist bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "heating_zones": {
+        "name": "Aktiv heizende Zonen"
+      }
+    }
+  }
+}
