@@ -1,6 +1,6 @@
 """Passive analysis of recorded edges and controller telemetry."""
 from bisect import bisect_right
-from statistics import mean
+from statistics import mean, median
 
 
 def avg(values):
@@ -39,6 +39,21 @@ def edges(trace):
         if value not in ('on', 'off'):
             start = stopped = None
         prev = value
+
+
+def filter_storage(rows, signals):
+    """Recheck recorded samples, including those from releases before 0.8.1."""
+    trace = Trace(signals)
+    clean = []
+    for row in rows:
+        t = row.get('sample_at')
+        if not isinstance(t, (int, float)):
+            continue
+        if set(trace.span(t-180, t)) != {'off'}:
+            clean.append(dict(sample_at=t, reason='water'))
+        else:
+            clean.append(row)
+    return clean
 
 
 def analyze_runs(data, end, max_step):
@@ -82,12 +97,29 @@ def analyze_runs(data, end, max_step):
         group = [r for r in runs if r['zones'] is not None and lo <= r['zones'] <= hi]
         groups[str(lo)] = dict(n=len(group), **{
             k: avg(r[k] for r in group) for k in ('seconds','slope','over','gas')})
-    loads = [dict(start=int(a), stop=int(b), minutes=round((b-a)/60, 1),
-                  initial=w.at(a), final=w.at(b), gas=volume(a,b))
-             for a,b,_ in edges(traces['hot_water']) if None not in w.span(a,b)]
+    loads = []
+    targets = traces['water_target']
+    for a,b,_ in edges(traces['hot_water']):
+        readings = w.span(a,b)
+        if any(x is None or not 0 < x <= 100 for x in readings):
+            continue
+        initial, final = readings[0], readings[-1]
+        goal = targets.at(a)
+        stable = goal is not None and 0 < goal <= 100 and set(targets.span(a,b)) == {goal}
+        valid = stable and final > initial and 'on' in traces['flame'].span(a,b)
+        loads.append(dict(start=int(a), stop=int(b), minutes=round((b-a)/60, 1),
+                          seconds=round(b-a), initial=initial, final=final,
+                          target=goal, gas=volume(a,b),
+                          spread=diff(final,initial) if valid else None,
+                          below_target=diff(goal,initial) if valid else None))
+    comparable = [x for x in loads if x['spread'] is not None and x['target']==targets.at(end)]
+    stats = {k:round(median(x[k] for x in comparable),2) if comparable else None
+             for k in ('initial','final','spread','below_target')}
     return dict(count=len(runs), groups=groups, recent=runs[-10:],
                 short=sum(r['seconds'] < 180 for r in runs),
                 charges=len(loads), last_charge=loads[-1] if loads else None,
+                hysteresis=stats['spread'], comparable=len(comparable), medians=stats,
+                charge_history=loads[-5:],
                 water_delta=diff(w.at(end), traces['water_target'].at(end)))
 
 

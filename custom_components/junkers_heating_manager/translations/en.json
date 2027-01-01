@@ -46,6 +46,7 @@
       }
     },
     "sensor": {
+      "monitor_hysteresis": {"name": "Cylinder switching span 72 h"},
       "simulation_learning": {"name": "Learning windows 72 h"},
       "simulation_recommendation": {"name": "Learned flow target"},
       "simulation_adjustment": {"name": "Learned adjustment"},
@@ -64,6 +65,7 @@
       "status": {
         "name": "Junkers operating state",
         "state": {
+          "water": "Cylinder charging",
           "flame": "Flame active",
           "pump_only": "Pump only",
           "idle": "Idle"

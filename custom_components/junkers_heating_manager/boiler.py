@@ -13,7 +13,9 @@ FLAGS = {
     "flame": "general_gas_burner",
     "pump": "heating_pump",
     "operation": "heating_working",
-    "hot_water": "water_now",
+    # "Now" is the immediate DHW request, not the cylinder loading state.
+    "hot_water": "water_buffer",
+    "water_request": "water_now",
 }
 SUFFIXES = {**TEMPERATURES, **FLAGS, "error": "general_error"}
 
@@ -69,7 +71,10 @@ def measure(readings):
     if data["feed"] is not None and data["target"] is not None:
         delta = round(data["feed"] - data["target"], 3)
     mode = None
-    if data["flame"] == "on":
+    if data["hot_water"] == "on":
+        mode = "water"
+        delta = None
+    elif data["flame"] == "on":
         mode = "flame"
     elif data["flame"] == "off":
         mode = {"on": "pump_only", "off": "idle"}.get(data["pump"])

@@ -1,6 +1,12 @@
 # Junkers Heating Manager
 
-Version 0.8.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+Version 0.8.1 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+
+## Warmwasser mit Speicher
+
+Für Speicherladung, Brennerzeit, Gasaufteilung und Heiztakte ist das MQTT-Signal `water_buffer` maßgeblich. `water_now` steht für die Sofortanforderung. Ohne Speichersignal bleibt die Zuordnung offen. Die Lernkurve und ihre Vergleiche verwerfen auch rückwirkend Messpunkte während der Ladung und in den ersten drei Minuten danach. Die ursprünglichen Recorder-Daten bleiben erhalten.
+
+Die beobachtete Schaltspanne ist die Temperatur am Ladeende minus Temperatur beim Start. Der Abstand zum Soll wird separat berechnet. Der Median über 72 Stunden zählt vollständige Ladungen mit Flamme, Temperaturanstieg und unverändertem, aktuell gültigem Soll. Entnahmen und die Auflösung des Fühlers beeinflussen das Ergebnis. Es handelt sich um eine Schätzung, keine ausgelesene Geräteeinstellung.
 
 ## Lernende Heizkurve
 

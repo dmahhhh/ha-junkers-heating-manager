@@ -16,6 +16,7 @@ from .boiler import celsius, TEMPERATURES
 from .insights import number
 
 FIELDS = {'runs':None, 'charges':None, 'link':None, 'bus':'°C', 'comfort':'K',
+          'hysteresis':'K',
           'minus2':'°C', 'minus4':'°C', 'cycle':'°C', 'combined':'°C'}
 _LOGGER = logging.getLogger(__name__)
 
@@ -95,7 +96,10 @@ class Monitor(DataUpdateCoordinator):
         sample = (self.model.data or {}).get('sample', {})
         maximum = self.hass.states.get(self.sources['maximum']) if 'maximum' in self.sources else None
         curves = {}
-        if maximum and 0 <= now.timestamp()-sample.get('sample_at',0) < 390:
+        buffer = self.hass.states.get(self.sources['hot_water']) if 'hot_water' in self.sources else None
+        if (maximum and buffer and buffer.state == 'off' and
+                buffer.last_changed.timestamp()+180 <= sample.get('sample_at',0) and
+                0 <= now.timestamp()-sample.get('sample_at',0) < 390):
             recent = [r for r in self.report['recent'] if now.timestamp()-r['start'] < 7200]
             curves = alternatives(sample, recent, celsius(maximum.state, maximum.attributes.get('unit_of_measurement')))
         context = {}
@@ -113,9 +117,11 @@ class Monitor(DataUpdateCoordinator):
                 context.update({k:state.attributes.get(k) for k in (
                     'wind_speed','wind_speed_unit','wind_bearing')})
         return dict(runs=self.report['count'], charges=self.report['charges'],
+                    hysteresis=self.report['hysteresis'],
                     link=link.get('status'), bus=link.get('water_bus'), comfort=context.get('gap'),
                     **curves, details={'runs':{k:self.report[k] for k in ('recent','groups','short')},
-                    'charges':{k:self.report[k] for k in ('last_charge','night_change','water_delta')},
+                    'charges':{k:self.report[k] for k in ('last_charge','night_change','water_delta',
+                                                         'comparable','medians','charge_history')},
                     'link':link,'comfort':context})
 
 

@@ -46,6 +46,7 @@
       }
     },
     "sensor": {
+      "monitor_hysteresis": {"name": "Speicherschaltspanne 72 h"},
       "simulation_learning": {"name": "Lernfenster 72 h"},
       "simulation_recommendation": {"name": "Lernkurve Vorlauf"},
       "simulation_adjustment": {"name": "Lernkurve Korrektur"},
@@ -64,6 +65,7 @@
       "status": {
         "name": "Junkers Betriebszustand",
         "state": {
+          "water": "Speicherladung",
           "flame": "Flamme aktiv",
           "pump_only": "Nur Pumpe",
           "idle": "Ruhe"

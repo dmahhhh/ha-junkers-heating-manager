@@ -13,7 +13,9 @@ from .boiler import celsius, measure
 from .insights import number
 from .simulation import compare, propose, sunlight
 from .learning import point, learn
+from .analysis import filter_storage
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.event import async_track_state_change_event
 
 _LOGGER = logging.getLogger(__name__)
 FIELDS = {
@@ -40,6 +42,7 @@ class Simulation(DataUpdateCoordinator):
         self.west = set(entry.options.get("west", []))
         self.direct = entry.options.get("irradiance")
         self.uid = f"{entry.entry_id}_simulation_reason"
+        self.charge_end = None
 
     def _read(self, entity_id, now):
         start = now - timedelta(hours=72)
@@ -48,7 +51,16 @@ class Simulation(DataUpdateCoordinator):
             include_start_time_state=False, significant_changes_only=False,
             no_attributes=False,
         )
-        return [r.attributes for r in records.get(entity_id, [])]
+        buffer = self.sources.get("hot_water")
+        if not buffer:
+            return []
+        flags = history.get_significant_states(
+            self.hass, start-timedelta(minutes=3), now, entity_ids=[buffer],
+            include_start_time_state=True, significant_changes_only=False,
+            no_attributes=False,
+        )
+        return filter_storage([r.attributes for r in records.get(entity_id, [])],
+                              [(r.last_updated.timestamp(), r.state) for r in flags.get(buffer, [])])
 
     async def _async_update_data(self):
         now = dt_util.utcnow()
@@ -91,6 +103,10 @@ class Simulation(DataUpdateCoordinator):
             direct = number(sensor.state)
         light = sunlight(number(pos.get("azimuth")), number(pos.get("elevation")), direct)
         snapshot = propose(boiler, zones, self.priority, self.rooms.data or {})
+        buffer = fresh(self.sources.get("hot_water"), None)
+        if (buffer and buffer.state == "off" and self.charge_end
+                and now-self.charge_end < timedelta(minutes=3)):
+            snapshot = {"reason": "water"}
         snapshot.update(sample_at=int(now.timestamp()), light=light, direct_wm2=direct,
                         west_rooms=idle)
         selected = self.priority or set(zones)
@@ -129,9 +145,23 @@ class SimulationSensor(CoordinatorEntity, SensorEntity):
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        buffer = self.coordinator.sources.get("hot_water")
+        if self.key == "reason" and buffer:
+            self.async_on_remove(async_track_state_change_event(
+                self.hass, [buffer], self._buffer_changed))
         if self.key in ("adjustment", "recommendation", "learning"):
             self.async_on_remove(async_dispatcher_connect(
                 self.hass, self.entry.entry_id+"_learning_mode", self.async_write_ha_state))
+
+    async def _buffer_changed(self, event):
+        old = event.data.get("old_state")
+        new = event.data.get("new_state")
+        if old and new and old.state == new.state:
+            return
+        if old and old.state == "on":
+            self.coordinator.charge_end = dt_util.utcnow()
+        if (new and new.state == "on") or (old and old.state == "on"):
+            await self.coordinator.async_request_refresh()
 
     @property
     def native_value(self):

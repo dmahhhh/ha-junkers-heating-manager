@@ -146,7 +146,7 @@ class BoilerSensor(SensorEntity):
             self._attr_icon = "mdi:thermometer-lines"
         else:
             self._attr_device_class = SensorDeviceClass.ENUM
-            self._attr_options = ["flame", "pump_only", "idle"]
+            self._attr_options = ["flame", "pump_only", "idle", "water"]
             self._attr_icon = "mdi:water-boiler"
 
     async def async_added_to_hass(self):
