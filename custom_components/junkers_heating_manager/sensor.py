@@ -39,6 +39,11 @@ async def async_setup_entry(hass, entry, async_add_entities):
             model = Simulation(hass, entry, sources, rooms)
             await model.async_refresh()
             entities.extend(SimulationSensor(model, entry, key) for key in FIELDS)
+            from .monitor import FIELDS as METRICS, Monitor, MonitorSensor
+
+            monitor = Monitor(hass, entry, sources, model)
+            await monitor.async_refresh()
+            entities.extend(MonitorSensor(monitor, entry, k) for k in METRICS)
     async_add_entities(entities)
 
 

@@ -21,6 +21,10 @@
       "init": {
         "title": "Consumption and priorities",
         "data": {
+          "controller": "Local controller IPv4 address",
+          "watch": "Monitored room",
+          "goal": "Comfort reference in °C",
+          "weather": "Wind data",
           "meter": "Gas meter (cumulative m³)",
           "priority": "Priority zones",
           "max_step": "Largest valid meter increment",
@@ -30,11 +34,21 @@
       }
     },
     "error": {
+      "invalid_host": "Enter a local IPv4 address.",
       "invalid_priority": "Select only configured heating zones."
     }
   },
   "entity": {
     "sensor": {
+      "monitor_runs": {"name": "Heating cycles 72 h"},
+      "monitor_charges": {"name": "Cylinder charges 72 h"},
+      "monitor_link": {"name": "Controller diagnostics"},
+      "monitor_bus": {"name": "DHW bus value"},
+      "monitor_comfort": {"name": "Comfort deviation"},
+      "monitor_minus2": {"name": "Flow variant A"},
+      "monitor_minus4": {"name": "Flow variant B"},
+      "monitor_cycle": {"name": "Cycle model flow"},
+      "monitor_combined": {"name": "Combined model flow"},
       "heating_zones": {
         "name": "Zones reporting heating"
       },

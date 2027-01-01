@@ -21,6 +21,10 @@
       "init": {
         "title": "Verbrauch und Prioritäten",
         "data": {
+          "controller": "Lokale IPv4-Adresse der JunkersControl",
+          "watch": "Komfortraum",
+          "goal": "Komfortreferenz in °C",
+          "weather": "Winddaten",
           "meter": "Gaszähler (kumuliert in m³)",
           "priority": "Prioritätsräume",
           "max_step": "Größter gültiger Zählerschritt",
@@ -30,11 +34,21 @@
       }
     },
     "error": {
+      "invalid_host": "Lokale IPv4-Adresse eingeben.",
       "invalid_priority": "Wähle nur bereits eingerichtete Heizzonen."
     }
   },
   "entity": {
     "sensor": {
+      "monitor_runs": {"name": "Heiztakte 72 h"},
+      "monitor_charges": {"name": "Speicherladungen 72 h"},
+      "monitor_link": {"name": "Reglerdiagnose"},
+      "monitor_bus": {"name": "Warmwasser Buswert"},
+      "monitor_comfort": {"name": "Komfortabweichung"},
+      "monitor_minus2": {"name": "Vorlauf Variante A"},
+      "monitor_minus4": {"name": "Vorlauf Variante B"},
+      "monitor_cycle": {"name": "Vorlauf Taktmodell"},
+      "monitor_combined": {"name": "Vorlauf Kombimodell"},
       "heating_zones": {
         "name": "Aktiv heizende Zonen"
       },

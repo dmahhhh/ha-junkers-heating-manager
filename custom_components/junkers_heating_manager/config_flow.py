@@ -1,4 +1,5 @@
 """Choose one climate entity per zone."""
+from ipaddress import IPv4Address
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
@@ -50,9 +51,18 @@ class AnalyticsOptions(config_entries.OptionsFlowWithReload):
         errors = {}
         if user_input is not None:
             selected = set(user_input.get("priority", [])) | set(user_input.get("west", []))
+            if user_input.get("watch"):
+                selected.add(user_input["watch"])
+            try:
+                if user_input.get("controller"):
+                    address = IPv4Address(user_input["controller"])
+                    if not address.is_private or address.is_loopback or address.is_link_local or address.is_reserved or address.is_unspecified:
+                        raise ValueError
+            except ValueError:
+                errors["controller"] = "invalid_host"
             if not selected.issubset(zones):
                 errors["base"] = "invalid_priority"
-            else:
+            if not errors:
                 return self.async_create_entry(title="", data=user_input)
         schema = vol.Schema({
             vol.Optional("meter"): EntitySelector(EntitySelectorConfig(domain="sensor")),
@@ -63,6 +73,11 @@ class AnalyticsOptions(config_entries.OptionsFlowWithReload):
                 include_entities=zones, multiple=True
             )),
             vol.Optional("irradiance"): EntitySelector(EntitySelectorConfig(domain="sensor")),
+            vol.Optional("controller"): str,
+            vol.Optional("watch"): EntitySelector(EntitySelectorConfig(include_entities=zones)),
+            vol.Optional("goal", default=20.5): NumberSelector(NumberSelectorConfig(
+                min=10, max=30, step=0.1, mode=NumberSelectorMode.BOX, unit_of_measurement="°C")),
+            vol.Optional("weather"): EntitySelector(EntitySelectorConfig(domain="weather")),
             vol.Optional("max_step", default=0.10): NumberSelector(NumberSelectorConfig(
                 min=0.001, max=100, step=0.001, mode=NumberSelectorMode.BOX,
                 unit_of_measurement="m³",

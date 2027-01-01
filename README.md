@@ -1,6 +1,14 @@
 # Junkers Heating Manager
 
-Version 0.6.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+Version 0.7.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+
+## Analyse über 72 Stunden
+
+Der Recorder liefert alle fünf Minuten vollständige Heiztakte und gemeldete Speicherladungen. Die letzten zehn Heiztakte enthalten Vorlauf, Steigung, Spitze, zwei Minuten Nachlauf bei durchgehend inaktiver Flamme, Heizbedarf und vorherige Pause. Gas je Lauf ist eine Schätzung nur bei plausiblen Zählerständen höchstens 30 Sekunden vor beiden Grenzen. Eine nächtliche Speicheränderung von 23:30 bis 05:30 Ortszeit kann Entnahmen enthalten. Während der Nacht ist der Wert vorläufig.
+
+Die Simulation vergleicht den Sollwert mit −2 K, −4 K und dem Raummodell. Das Taktmodell zieht versuchsweise 1 K ab, wenn die letzten drei vollständigen Heiztakte innerhalb von zwei Stunden jeweils unter drei Minuten dauerten und mindestens 3 K über Start-Soll lagen. Im kombinierten Modell hat eine Raumaufheizung Vorrang. Alle Varianten sind hypothetisch.
+
+Optional in den Integrationsoptionen lokale IPv4-Adresse, Komfortraum, Referenztemperatur und Wetterquelle wählen. Jede Minute werden /api/runtime und /api/config/general per lokalem HTTP GET gelesen. Die Ausfallprognose bezieht sich auf die Heizfreigabe nach MQTT-Ausfall mit gültiger Uhrzeit in der HA-Zeitzone. Ein Ausfall von HA allein löst sie nicht zwingend aus. Während HA selbst ausfällt entstehen Datenlücken. Buswert und angeforderter Warmwassersollwert können abweichen.
 
 ## Installation über HACS
 
