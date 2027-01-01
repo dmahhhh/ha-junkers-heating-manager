@@ -31,6 +31,36 @@
       },
       "delta": {
         "name": "Junkers flow temperature deviation"
+      },
+      "starts": {
+        "name": "Junkers Burner starts today"
+      },
+      "runtime": {
+        "name": "Junkers Burner runtime today"
+      },
+      "average": {
+        "name": "Junkers Mean burn duration today"
+      },
+      "last_run": {
+        "name": "Junkers Last burn duration today"
+      },
+      "short_runs": {
+        "name": "Junkers Short burns today"
+      },
+      "completed": {
+        "name": "Junkers Complete burns today"
+      },
+      "coverage": {
+        "name": "Junkers Flame signal coverage today"
+      },
+      "heat": {
+        "name": "Junkers Heating runtime today"
+      },
+      "water": {
+        "name": "Junkers Hot water runtime today"
+      },
+      "unclassified": {
+        "name": "Junkers Unclassified runtime today"
       }
     }
   }

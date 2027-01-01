@@ -15,6 +15,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
     sources = discover(er.async_get(hass).entities.values())
     if sources:
         entities.extend(BoilerSensor(entry, sources, key) for key in ("status", "delta"))
+        if "recorder" in hass.config.components:
+            from .daily import ICONS, DailyCoordinator, DailySensor
+
+            coordinator = DailyCoordinator(hass, entry, sources)
+            await coordinator.async_refresh()
+            entities.extend(DailySensor(coordinator, entry, key) for key in ICONS)
     async_add_entities(entities)
 
 

@@ -1,6 +1,6 @@
 # Junkers Heating Manager
 
-Eine Home-Assistant-Integration zur Beobachtung von Heizzonen. Version 0.2.0 ist ein erster Baustein der Stufe C0. Sie sendet keine Befehle an Thermostate, MQTT oder die Therme.
+Eine Home-Assistant-Integration zur Beobachtung von Heizzonen. Version 0.3.0 ist ein erster Baustein der Stufe C0. Sie sendet keine Befehle an Thermostate, MQTT oder die Therme.
 
 ## Installation über HACS
 
@@ -9,6 +9,15 @@ Eine Home-Assistant-Integration zur Beobachtung von Heizzonen. Version 0.2.0 ist
 3. **Junkers Heating Manager** herunterladen und Home Assistant neu starten.
 4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **Junkers Heating Manager** suchen.
 5. Pro Raum genau eine Klimaentität auswählen, zum Beispiel die Tado-Zone. Einzelne Heizkörper desselben Raums nicht zusätzlich auswählen. Für eine andere Auswahl den Eintrag entfernen und neu einrichten.
+
+## Brenneranalyse ab 0.3.0
+
+Mit aktivem Recorder liest die Integration minütlich den Verlauf ab lokaler Mitternacht bis zehn Sekunden vor dem Abruf. Flamme, Heizbetrieb und Warmwasser müssen in der Aufzeichnung enthalten sein. Nach Neustarts wird der Tag aus dem Verlauf neu berechnet.
+
+- Ein Start ist ein beobachteter Wechsel von aus auf an. Eine nach einer Lücke bereits aktive Flamme zählt nicht als neuer Start.
+- Die Laufzeit umfasst alle beobachteten Flammenabschnitte, auch laufende und über Mitternacht reichende. Mittelwert, letzte Dauer und Kurzläufe beziehen sich nur auf heute vollständig beobachtete Phasen. Unter drei Minuten gilt hier als Kurzlauf, eine frei gewählte Auswertungsschwelle. Ohne vollständige Phase sind diese Angaben unbekannt.
+- Während die Flamme aktiv ist, hat das Warmwassersignal Vorrang. Warmwasser aus und Heizbetrieb an zählt als Heizzeit. Übrige Abschnitte bleiben ungeklärt. Das ist eine Zuordnung nach Gerätesignalen und keine Verbrauchsmessung.
+- Die Abdeckung gibt an, für welchen Anteil des bisherigen Tages ein definierter Flammenzustand im Recorder vorliegt. Nicht gemeldete Ausfälle oder veraltete Zustände können unerkannt bleiben. Unbekannte Flammenzeiten zählen zu keiner Laufzeit.
 
 ## Cerasmarter ab 0.2.0
 
@@ -29,7 +38,7 @@ Beispiel mit drei Zonen: Eine meldet Heizen, eine Leerlauf und eine ist offline.
 
 ## Geplante Schritte
 
-- C0 erweitern um Brennerlaufzeiten und separate Auswertung der Speicherladung.
+- Gasverbrauch mit gemessenen Brennphasen vergleichen.
 - C1 für die Thermenregelung, C2 für begrenzte Sollwertkorrekturen und C3 für koordinierte Heizphasen getrennt erproben.
 - Zeitplanquelle unabhängig von der Regelstufe wählen.
 

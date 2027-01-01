@@ -1,6 +1,7 @@
 {
   "domain": "junkers_heating_manager",
   "name": "Junkers Heating Manager",
+  "after_dependencies": ["recorder"],
   "codeowners": [
     "@dmahhhh"
   ],
@@ -12,5 +13,5 @@
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/dmahhhh/ha-junkers-heating-manager/issues",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

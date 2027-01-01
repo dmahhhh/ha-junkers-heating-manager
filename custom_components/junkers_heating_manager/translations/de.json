@@ -31,6 +31,36 @@
       },
       "delta": {
         "name": "Junkers Vorlaufabweichung"
+      },
+      "starts": {
+        "name": "Junkers Brennerstarts heute"
+      },
+      "runtime": {
+        "name": "Junkers Brennerlaufzeit heute"
+      },
+      "average": {
+        "name": "Junkers Mittlere Brenndauer heute"
+      },
+      "last_run": {
+        "name": "Junkers Letzte Brenndauer heute"
+      },
+      "short_runs": {
+        "name": "Junkers Kurzläufe heute"
+      },
+      "completed": {
+        "name": "Junkers Vollständige Brennphasen heute"
+      },
+      "coverage": {
+        "name": "Junkers Flammensignal Abdeckung heute"
+      },
+      "heat": {
+        "name": "Junkers Heizlaufzeit heute"
+      },
+      "water": {
+        "name": "Junkers Warmwasserlaufzeit heute"
+      },
+      "unclassified": {
+        "name": "Junkers Ungeklärte Brennerlaufzeit heute"
       }
     }
   }
