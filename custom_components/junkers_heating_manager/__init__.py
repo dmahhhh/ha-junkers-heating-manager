@@ -2,11 +2,12 @@
 from homeassistant.const import Platform
 
 DOMAIN = "junkers_heating_manager"
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.SELECT]
 
 
 async def async_setup_entry(hass, entry):
     """Set up the selected zones."""
+    entry.runtime_data = {"mode": "simulate"}
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

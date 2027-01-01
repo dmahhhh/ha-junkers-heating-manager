@@ -12,9 +12,14 @@ from . import DOMAIN
 from .boiler import celsius, measure
 from .insights import number
 from .simulation import compare, propose, sunlight
+from .learning import point, learn
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 _LOGGER = logging.getLogger(__name__)
 FIELDS = {
+    "learning": (None, "mdi:school-outline"),
+    "recommendation": ("°C", "mdi:chart-bell-curve"),
+    "adjustment": ("K", "mdi:delta"),
     "sim_c": ("°C", "mdi:thermometer-auto"),
     "delta_k": ("K", "mdi:delta"),
     "reason": (None, "mdi:flask-outline"),
@@ -88,12 +93,15 @@ class Simulation(DataUpdateCoordinator):
         snapshot = propose(boiler, zones, self.priority, self.rooms.data or {})
         snapshot.update(sample_at=int(now.timestamp()), light=light, direct_wm2=direct,
                         west_rooms=idle)
+        selected = self.priority or set(zones)
+        snapshot["observed"] = point(snapshot, zones, selected, boiler.get("maximum"))
         entity_id = er.async_get(self.hass).async_get_entity_id("sensor", DOMAIN, self.uid)
         rows = []
         if entity_id:
             rows = await get_instance(self.hass).async_add_executor_job(self._read, entity_id, now)
         report = compare([*rows, snapshot], now.timestamp(), self.west)
-        return {"sample": snapshot, "report": report}
+        learning = learn([*rows, snapshot], now.timestamp(), selected)
+        return {"sample": snapshot, "report": report, "learning": learning}
 
 
 class SimulationSensor(CoordinatorEntity, SensorEntity):
@@ -104,6 +112,7 @@ class SimulationSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry, key):
         super().__init__(coordinator)
         self.key = key
+        self.entry = entry
         self._attr_unique_id = f"{entry.entry_id}_simulation_{key}"
         self._attr_translation_key = "simulation_" + key
         unit, self._attr_icon = FIELDS[key]
@@ -118,10 +127,22 @@ class SimulationSensor(CoordinatorEntity, SensorEntity):
             self._attr_native_unit_of_measurement = unit
             self._attr_state_class = SensorStateClass.MEASUREMENT
 
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        if self.key in ("adjustment", "recommendation", "learning"):
+            self.async_on_remove(async_dispatcher_connect(
+                self.hass, self.entry.entry_id+"_learning_mode", self.async_write_ha_state))
+
     @property
     def native_value(self):
         if not self.coordinator.data:
             return None
+        if self.key == "learning":
+            return self.coordinator.data["learning"]["windows"]
+        if self.key in ("recommendation", "adjustment"):
+            if self.entry.runtime_data["mode"] == "observe":
+                return None
+            return self.coordinator.data["learning"]["delta" if self.key == "adjustment" else self.key]
         if self.key == "comparison":
             return self.coordinator.data["report"]["periods"]["72"]["samples"]
         return self.coordinator.data["sample"].get(self.key)
@@ -129,6 +150,9 @@ class SimulationSensor(CoordinatorEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         data = self.coordinator.data or {}
+        if self.key == "learning":
+            return {k:v for k,v in data.get("learning", {}).items()
+                    if k not in ("recommendation", "delta")}
         if self.key == "reason":
             return data.get("sample")
         if self.key == "comparison":

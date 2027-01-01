@@ -39,7 +39,16 @@
     }
   },
   "entity": {
+    "select": {
+      "learning_mode": {
+        "name": "Heating curve mode",
+        "state": {"simulate": "Learn and simulate", "observe": "Learn only"}
+      }
+    },
     "sensor": {
+      "simulation_learning": {"name": "Learning windows 72 h"},
+      "simulation_recommendation": {"name": "Learned flow target"},
+      "simulation_adjustment": {"name": "Learned adjustment"},
       "monitor_runs": {"name": "Heating cycles 72 h"},
       "monitor_charges": {"name": "Cylinder charges 72 h"},
       "monitor_link": {"name": "Controller diagnostics"},

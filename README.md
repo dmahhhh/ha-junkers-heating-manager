@@ -1,6 +1,14 @@
 # Junkers Heating Manager
 
-Version 0.7.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+Version 0.8.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+
+## Lernende Heizkurve
+
+Der Heizkurvenmodus wechselt zwischen „Lernen + Simulation“ und „Nur lernen“. Beide speichern Messungen. Nur die erste Option zeigt die neue Empfehlung und Korrektur an. Die fünf älteren Vergleichsmodelle bleiben unabhängig. Es gibt keinen Live-Modus.
+
+Alle fünf Minuten werden im Recorder die Ist- und Solltemperaturen sowie Heizanforderungen der Prioritätsräume gespeichert. Ohne Auswahl zählen alle Zonen. Die Auswertung nutzt die letzten 72 Stunden und gruppiert Außentemperaturen in 2,5-K-Bereiche. Pro Bereich sind mindestens drei Abschnitte von je rund 30 Minuten mit stabilem Raum-Soll erforderlich. Fehlende Daten, erkannte Warmwasserphasen und mögliche Westsonne unterbrechen die Reihe. Fünf-Minuten-Stichproben können kürzere Ereignisse übersehen.
+
+Bei anhaltendem Defizit ab 0,3 K trotz häufiger Wärmeanforderung und höchstens 0,1 K Erwärmung stimmt ein Abschnitt für +0,5 K, ab 0,6 K für +1 K. Sind alle Räume nahe am Soll oder wärmer, weitgehend stabil und fordern wenig Wärme an, stimmt er für −0,5 K. Mindestens zwei Drittel müssen dieselbe Richtung unterstützen. Der Median bestimmt die Korrektur. Das Modell extrapoliert nicht in unbeobachtete Bereiche. Der Referenzwert ist das aktuelle Soll der Therme. Die beobachteten Raumreaktionen belegen weder ein Optimum noch die Verbrauchswirkung einer anderen Vorlauftemperatur.
 
 ## Analyse über 72 Stunden
 
