@@ -1,6 +1,6 @@
 # Junkers Heating Manager
 
-Version 0.4.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+Version 0.5.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
 
 ## Installation über HACS
 
@@ -9,6 +9,19 @@ Version 0.4.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen option
 3. **Junkers Heating Manager** herunterladen und Home Assistant neu starten.
 4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **Junkers Heating Manager** suchen.
 5. Pro Raum genau eine Klimaentität auswählen, zum Beispiel die Tado-Zone. Einzelne Heizkörper desselben Raums nicht zusätzlich auswählen. Für eine andere Auswahl den Eintrag entfernen und neu einrichten.
+
+## Thermische Raumanalyse in 0.5.0
+
+Alle 15 Minuten wertet die Integration die letzten 72 Stunden aus dem Home-Assistant-Recorder aus. Der Verlauf der gewählten Klimaentitäten muss inklusive der Attribute aufgezeichnet sein. Bereits vorhandene Daten zählen ab der ersten Auswertung. Ein Neustart beginnt die Messreihe nicht von vorn.
+
+Zwei Sensoren pro Raum zeigen die typische Temperaturänderung in Kelvin pro Stunde. Ein Wert von −0,4 K/h entspricht einem Rückgang um 0,4 °C pro Stunde.
+
+- **Aufheizrate** berücksichtigt Zeitfenster mit durchgehend gemeldetem Heizbedarf und anfangs mindestens 0,3 K Abstand unter Soll. Auch ein Temperaturabfall trotz Anforderung geht ein.
+- **Temperaturtrend ohne Heizbedarf** nutzt Phasen mit inaktiver oder ausgeschalteter Zone. Nachwärme, Sonne und benachbarte Räume können zu positiven Werten führen.
+
+Für jedes Fenster werden mindestens drei Meldungen über mindestens 30 Minuten benötigt. Wechsel des Sollwerts oder Heizstatus, ungültige Daten und Meldeabstände über 45 Minuten trennen die Abschnitte. Pro Fenster wird die Änderung zwischen erstem und letztem Messpunkt durch die Dauer geteilt. Die Sensoren zeigen den Median dieser Raten, bei fehlenden Fenstern bleibt der Wert unbekannt. Benachbarte Fenster können einen Endpunkt teilen.
+
+**Junkers Raumanalyse** zählt Räume mit mindestens einem Fenster in beiden Kategorien. Das Attribut `rooms` liefert je Zone die Raten, Zahl und Dauer der Fenster, Temperaturspanne und erfasste Stunden. Die Stunden berücksichtigen Abstände zwischen gültigen Meldungen bis 45 Minuten. Die Zahl der Fenster ist keine Zahl unabhängiger Heizzyklen. Einzelne Fenster und unterschiedliche Wetterlagen erlauben keine verlässliche Aussage über die Gebäudedämmung. Die gemeldete Heizanforderung ist kein Nachweis für eine aktive Flamme.
 
 ## Verbrauch und Taktung in 0.4.0
 

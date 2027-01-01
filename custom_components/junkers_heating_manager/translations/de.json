@@ -110,6 +110,15 @@
       },
       "priority": {
         "name": "Junkers Heizende Prioritätsräume"
+      },
+      "room_summary": {
+        "name": "Junkers Raumanalyse"
+      },
+      "room_warming": {
+        "name": "Junkers {room} Aufheizrate"
+      },
+      "room_idle": {
+        "name": "Junkers {room} Temperaturtrend ohne Heizbedarf"
       }
     }
   }

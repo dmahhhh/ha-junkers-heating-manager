@@ -110,6 +110,15 @@
       },
       "priority": {
         "name": "Junkers Priority rooms heating"
+      },
+      "room_summary": {
+        "name": "Junkers Room analysis"
+      },
+      "room_warming": {
+        "name": "Junkers {room} Warm-up rate"
+      },
+      "room_idle": {
+        "name": "Junkers {room} Temperature trend without demand"
       }
     }
   }

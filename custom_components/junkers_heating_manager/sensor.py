@@ -22,6 +22,17 @@ async def async_setup_entry(hass, entry, async_add_entities):
             coordinator = DailyCoordinator(hass, entry, sources)
             await coordinator.async_refresh()
             entities.extend(DailySensor(coordinator, entry, key) for key in ICONS)
+    if "recorder" in hass.config.components and entry.data["zones"]:
+        from .room_history import RoomHistory, RoomSummary, RoomTrend
+
+        rooms = RoomHistory(hass, entry)
+        await rooms.async_refresh()
+        entities.append(RoomSummary(rooms, entry))
+        for zone in rooms.zones:
+            current = hass.states.get(zone)
+            name = current.name if current else zone.split(".", 1)[-1].replace("_", " ")
+            entities.extend(RoomTrend(rooms, entry, zone, name, key)
+                            for key in ("warming", "idle"))
     async_add_entities(entities)
 
 
