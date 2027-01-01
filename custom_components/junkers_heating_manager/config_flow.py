@@ -49,7 +49,8 @@ class AnalyticsOptions(config_entries.OptionsFlowWithReload):
         zones = self.config_entry.data["zones"]
         errors = {}
         if user_input is not None:
-            if not set(user_input.get("priority", [])).issubset(zones):
+            selected = set(user_input.get("priority", [])) | set(user_input.get("west", []))
+            if not selected.issubset(zones):
                 errors["base"] = "invalid_priority"
             else:
                 return self.async_create_entry(title="", data=user_input)
@@ -58,6 +59,10 @@ class AnalyticsOptions(config_entries.OptionsFlowWithReload):
             vol.Optional("priority"): EntitySelector(EntitySelectorConfig(
                 include_entities=zones, multiple=True
             )),
+            vol.Optional("west"): EntitySelector(EntitySelectorConfig(
+                include_entities=zones, multiple=True
+            )),
+            vol.Optional("irradiance"): EntitySelector(EntitySelectorConfig(domain="sensor")),
             vol.Optional("max_step", default=0.10): NumberSelector(NumberSelectorConfig(
                 min=0.001, max=100, step=0.001, mode=NumberSelectorMode.BOX,
                 unit_of_measurement="m³",

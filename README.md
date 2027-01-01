@@ -1,6 +1,6 @@
 # Junkers Heating Manager
 
-Version 0.5.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+Version 0.6.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
 
 ## Installation über HACS
 
@@ -9,6 +9,17 @@ Version 0.5.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen option
 3. **Junkers Heating Manager** herunterladen und Home Assistant neu starten.
 4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **Junkers Heating Manager** suchen.
 5. Pro Raum genau eine Klimaentität auswählen, zum Beispiel die Tado-Zone. Einzelne Heizkörper desselben Raums nicht zusätzlich auswählen. Für eine andere Auswahl den Eintrag entfernen und neu einrichten.
+
+## Vorlaufsimulation in 0.6.0
+
+Alle fünf Minuten berechnet die Integration einen hypothetischen Vorlauf. Ausgangspunkt ist der aktuelle Sollwert der Therme. Die beobachtete Außentemperatur wird mitgeführt. Die Simulation ist eine überprüfbare Annahme. Ob sie Komfort, Verbrauch oder Taktzahl verbessert, lässt sich aus einem rein beobachtenden Vergleich nicht ableiten.
+
+- Bei fehlenden Raumdaten, Vorlaufmeldungen älter als 15 Minuten, Raumdaten älter als 30 Minuten, fehlenden Betriebsdaten, Störung, Speicherladung, ausgeschaltetem Heizbetrieb oder ohne Heizanforderung wird kein Vergleichswert gebildet. Unveränderte MQTT-Sollwerte und Statusmeldungen können älter sein.
+- Von den anfordernden Räumen bestimmt das größte gewichtete Temperaturdefizit die Korrektur. Prioritätsräume zählen voll, die übrigen zu 60 %. Ohne Prioritätsauswahl zählen alle voll. Je 0,3 K Defizit werden 0,5 K addiert. Liegt die bisherige Aufheizrate bei mindestens fünf Messfenstern unter 0,4 K/h, kommen bei mindestens 0,3 K gewichtetem Defizit weitere 0,5 K dazu.
+- Bei höchstens 0,1 K Defizit aller anfordernden Räume und höchstens einem Drittel aktiver Zonen wird 1 K abgezogen, bei Außenwerten bis 0 °C nur 0,5 K. Sonst bleibt der Sollwert unverändert. Der Modellwert bleibt zwischen 20 °C und dem gemeldeten Maximum und höchstens 2 K über dem Sollwert. Alle Schwellen sind Modellannahmen.
+- Der Recorder speichert den Simulationsstatus mit einem Zeitstempel und den zusammengehörigen Messwerten. Die Attribute des Vergleichssensors enthalten die Mittelwerte für 24, 48 und 72 Stunden aus gültigen Stichproben. Pro Fünfminutenintervall zählt höchstens eine Stichprobe. Unterbrechungen bleiben Lücken. Die Auswertung beginnt mit der Installation.
+
+Unter **Konfigurieren** können Räume mit Westfenstern und ein Direktstrahlungssensor in W/m² gewählt werden. Sonnenhöhe ab 3°, Azimut 210–330° und mindestens 20 W/m² markieren mögliche Westsonne, ein Sonnenstand unter dem Horizont die Nacht. Ohne Strahlungswert reicht der Sonnenstand allein nicht für die Vergleichsgruppe. Für beide Gruppen werden die Temperaturtrends bei inaktiver Zone und konstantem Sollwert separat ermittelt. Ein Fenster erfordert mindestens 30 Minuten und Abstände bis 7,5 Minuten. Die Strahlung kann eine Prognose sein. Diese Gruppen ändern den simulierten Sollwert nicht.
 
 ## Thermische Raumanalyse in 0.5.0
 

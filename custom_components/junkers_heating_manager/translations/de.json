@@ -16,7 +16,23 @@
       "already_configured": "Die Integration ist bereits eingerichtet."
     }
   },
-  "options": {"step":{"init":{"title":"Verbrauch und Prioritäten","data":{"meter":"Gaszähler (kumuliert in m³)","priority":"Prioritätsräume","max_step":"Größter gültiger Zählerschritt"}}},"error":{"invalid_priority":"Wähle nur bereits eingerichtete Heizzonen."}},
+  "options": {
+    "step": {
+      "init": {
+        "title": "Verbrauch und Prioritäten",
+        "data": {
+          "meter": "Gaszähler (kumuliert in m³)",
+          "priority": "Prioritätsräume",
+          "max_step": "Größter gültiger Zählerschritt",
+          "west": "Räume mit Westfenstern",
+          "irradiance": "Direktstrahlung in W/m² (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_priority": "Wähle nur bereits eingerichtete Heizzonen."
+    }
+  },
   "entity": {
     "sensor": {
       "heating_zones": {
@@ -119,6 +135,42 @@
       },
       "room_idle": {
         "name": "Junkers {room} Temperaturtrend ohne Heizbedarf"
+      },
+      "simulation_sim_c": {
+        "name": "Junkers Vorlauf simuliert"
+      },
+      "simulation_delta_k": {
+        "name": "Junkers Simulation minus Soll"
+      },
+      "simulation_reason": {
+        "name": "Junkers Simulationsstatus",
+        "state": {
+          "water": "Speicherladung",
+          "off": "Heizbetrieb aus",
+          "fault": "Gerätestörung",
+          "missing": "Thermendaten fehlen",
+          "range": "Unplausibler Wert",
+          "zones": "Raumdaten fehlen",
+          "idle": "Keine Anforderung",
+          "raise": "Höher",
+          "lower": "Niedriger",
+          "hold": "Unverändert",
+          "limit": "Am Maximum"
+        }
+      },
+      "simulation_comparison": {
+        "name": "Junkers Vergleichspunkte 72 h"
+      },
+      "simulation_light": {
+        "name": "Junkers Westsonne",
+        "state": {
+          "night": "Nacht",
+          "day": "Außerhalb des Westfensters",
+          "possible": "Westsonne möglich",
+          "west": "Westsonne wahrscheinlich",
+          "weak": "Schwache Strahlung",
+          "no_data": "Sonnenstand fehlt"
+        }
       }
     }
   }

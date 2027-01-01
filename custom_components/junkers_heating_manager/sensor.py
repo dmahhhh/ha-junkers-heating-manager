@@ -33,6 +33,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
             name = current.name if current else zone.split(".", 1)[-1].replace("_", " ")
             entities.extend(RoomTrend(rooms, entry, zone, name, key)
                             for key in ("warming", "idle"))
+        if sources:
+            from .shadow import FIELDS, Simulation, SimulationSensor
+
+            model = Simulation(hass, entry, sources, rooms)
+            await model.async_refresh()
+            entities.extend(SimulationSensor(model, entry, key) for key in FIELDS)
     async_add_entities(entities)
 
 

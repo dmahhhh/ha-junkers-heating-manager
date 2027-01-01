@@ -16,7 +16,23 @@
       "already_configured": "Already configured."
     }
   },
-  "options": {"step":{"init":{"title":"Consumption and priorities","data":{"meter":"Gas meter (cumulative m³)","priority":"Priority zones","max_step":"Largest valid meter increment"}}},"error":{"invalid_priority":"Select only configured heating zones."}},
+  "options": {
+    "step": {
+      "init": {
+        "title": "Consumption and priorities",
+        "data": {
+          "meter": "Gas meter (cumulative m³)",
+          "priority": "Priority zones",
+          "max_step": "Largest valid meter increment",
+          "west": "West-facing rooms",
+          "irradiance": "Direct irradiance in W/m² (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_priority": "Select only configured heating zones."
+    }
+  },
   "entity": {
     "sensor": {
       "heating_zones": {
@@ -119,6 +135,42 @@
       },
       "room_idle": {
         "name": "Junkers {room} Temperature trend without demand"
+      },
+      "simulation_sim_c": {
+        "name": "Junkers Simulated flow temperature"
+      },
+      "simulation_delta_k": {
+        "name": "Junkers Simulation minus target"
+      },
+      "simulation_reason": {
+        "name": "Junkers Simulation status",
+        "state": {
+          "water": "Hot water",
+          "off": "Heating inactive",
+          "fault": "Boiler fault",
+          "missing": "Missing boiler data",
+          "range": "Implausible reading",
+          "zones": "Incomplete room data",
+          "idle": "No heat call",
+          "raise": "Higher",
+          "lower": "Lower",
+          "hold": "Unchanged",
+          "limit": "Capped"
+        }
+      },
+      "simulation_comparison": {
+        "name": "Junkers Comparison samples 72 h"
+      },
+      "simulation_light": {
+        "name": "Junkers Western sunlight",
+        "state": {
+          "night": "Night",
+          "day": "Outside west sector",
+          "possible": "West possible",
+          "west": "West likely",
+          "weak": "Weak radiation",
+          "no_data": "Missing sun position"
+        }
       }
     }
   }
