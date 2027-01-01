@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Junkers Heating Manager",
-        "description": "Select one climate entity per room. Only heating activity is observed.",
+        "description": "Select one climate entity per room to observe heating activity, target and actual temperature.",
         "data": {
           "zones": "Heating zones"
         }
@@ -16,6 +16,7 @@
       "already_configured": "Already configured."
     }
   },
+  "options": {"step":{"init":{"title":"Consumption and priorities","data":{"meter":"Gas meter (cumulative m³)","priority":"Priority zones","max_step":"Largest valid meter increment"}}},"error":{"invalid_priority":"Select only configured heating zones."}},
   "entity": {
     "sensor": {
       "heating_zones": {
@@ -61,6 +62,54 @@
       },
       "unclassified": {
         "name": "Junkers Unclassified runtime today"
+      },
+      "gas_today": {
+        "name": "Junkers Gas today"
+      },
+      "gas_yesterday": {
+        "name": "Junkers Gas yesterday"
+      },
+      "gas_hour": {
+        "name": "Junkers Gas last hour"
+      },
+      "gas_heat": {
+        "name": "Junkers Estimated heating gas"
+      },
+      "gas_water": {
+        "name": "Junkers Estimated hot water gas"
+      },
+      "gas_other": {
+        "name": "Junkers Unassigned gas"
+      },
+      "gas_linked": {
+        "name": "Junkers Gas linked to flame"
+      },
+      "meter_age": {
+        "name": "Junkers Time since meter change"
+      },
+      "anomalies": {
+        "name": "Junkers Meter anomalies today"
+      },
+      "hour_starts": {
+        "name": "Junkers Starts last hour"
+      },
+      "pause": {
+        "name": "Junkers Mean burner pause today"
+      },
+      "duty": {
+        "name": "Junkers Burner duty today"
+      },
+      "short_share": {
+        "name": "Junkers Short cycle share today"
+      },
+      "no_demand": {
+        "name": "Junkers Heating starts without demand"
+      },
+      "deficit": {
+        "name": "Junkers Largest room deficit"
+      },
+      "priority": {
+        "name": "Junkers Priority rooms heating"
       }
     }
   }

@@ -1,6 +1,6 @@
 # Junkers Heating Manager
 
-Eine Home-Assistant-Integration zur Beobachtung von Heizzonen. Version 0.3.0 ist ein erster Baustein der Stufe C0. Sie sendet keine Befehle an Thermostate, MQTT oder die Therme.
+Version 0.4.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
 
 ## Installation über HACS
 
@@ -9,6 +9,17 @@ Eine Home-Assistant-Integration zur Beobachtung von Heizzonen. Version 0.3.0 ist
 3. **Junkers Heating Manager** herunterladen und Home Assistant neu starten.
 4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **Junkers Heating Manager** suchen.
 5. Pro Raum genau eine Klimaentität auswählen, zum Beispiel die Tado-Zone. Einzelne Heizkörper desselben Raums nicht zusätzlich auswählen. Für eine andere Auswahl den Eintrag entfernen und neu einrichten.
+
+## Verbrauch und Taktung in 0.4.0
+
+Über **Konfigurieren** einen kumulativen Zähler in m³ oder m3 auswählen. Prioritätsräume müssen bereits zur Zonenauswahl gehören. Ihre Einstellungen bleiben lokal. Nach dem Speichern wird der Eintrag neu geladen.
+
+- Die Tageswerte und die vergangenen 60 Minuten summieren positive Änderungen zum Zeitpunkt ihrer Meldung. Der Standardgrenzwert beträgt 0,10 m³ pro Schritt. Auflösung, Meldeabstand und Leistung bei der Wahl berücksichtigen. Rückgänge, zu große Schritte und fehlende Werte werden gezählt. Danach beginnt ein neuer Abschnitt. Die Summen können daher Teilmengen sein. Keine Rückrechnung über Datenlücken.
+- Die Zeit seit der letzten Zähleränderung ist kein Verbindungsstatus. Ein unveränderter Stand kann auch Stillstand bedeuten. Ohne geeignete Messreihe bleibt der Wert unbekannt.
+- Bei maximal 20 Minuten zwischen Änderungen und lückenlos beobachteter Flamme innerhalb desselben Tages wird der Zuwachs den enthaltenen Brennphasen zugerechnet. Die Aufteilung erfolgt proportional zur Brenndauer. Warmwasser hat Vorrang. Unklare Betriebsart, lange Intervalle, Tageswechsel und Zeitfenster ohne Flamme gehen in den ungeklärten Rest ein. Modulation und verzögerte Meldungen begrenzen die Aussagekraft.
+- Die Kurzlaufquote bezieht sich auf vollständige Phasen unter drei Minuten. Der Brenneranteil bezieht sich auf die beobachtete Zeit. Die Pausenmessung verlangt zwei bestätigte Übergänge innerhalb des Tages. Das Attribut `outside_bands` gruppiert Starts und Beobachtungszeit nach Außentemperatur in 5-K-Schritten. Kurze Beobachtungszeiten sind wenig belastbar.
+- Die Auswertung der Heizstarts ohne Bedarf erfordert Heizbetrieb, inaktives Warmwasser und vollständige Zonenmeldungen beim Start. Verzögerungen und nicht erfasste Heizflächen können das Ergebnis beeinflussen. Die Attribute `assessed` und `unknown` geben die Stichprobengröße und die Zahl fehlender Zuordnungen an.
+- Das größte Raumdefizit ist der höchste positive Abstand zwischen Soll- und Isttemperatur. Das Attribut `target_minus_actual` enthält auch negative Abstände. Prioritätsräume werden gesondert gezählt, ohne Sollwerte zu ändern.
 
 ## Brenneranalyse ab 0.3.0
 
@@ -38,7 +49,6 @@ Beispiel mit drei Zonen: Eine meldet Heizen, eine Leerlauf und eine ist offline.
 
 ## Geplante Schritte
 
-- Gasverbrauch mit gemessenen Brennphasen vergleichen.
 - C1 für die Thermenregelung, C2 für begrenzte Sollwertkorrekturen und C3 für koordinierte Heizphasen getrennt erproben.
 - Zeitplanquelle unabhängig von der Regelstufe wählen.
 
