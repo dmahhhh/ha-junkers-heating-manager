@@ -46,6 +46,10 @@
       }
     },
     "sensor": {
+      "simulation_limited": {"name": "Junkers simulated bounded flow"},
+      "simulation_offset": {"name": "Junkers bounded adjustment"},
+      "simulation_grouped": {"name": "Junkers grouped demand"},
+      "simulation_paired": {"name": "Junkers comparison 48 h"},
       "monitor_hysteresis": {"name": "Cylinder switching span 72 h"},
       "simulation_learning": {"name": "Learning windows 72 h"},
       "simulation_recommendation": {"name": "Learned flow target"},

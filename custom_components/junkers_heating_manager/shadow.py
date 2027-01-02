@@ -15,12 +15,17 @@ from .boiler import celsius, measure
 from .insights import number
 from .simulation import compare, propose, sunlight
 from .learning import point, learn
+from .trial import trial, summary
 from .analysis import filter_storage
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_state_change_event
 
 _LOGGER = logging.getLogger(__name__)
 FIELDS = {
+    "limited": ("°C", "mdi:thermometer-lines"),
+    "offset": ("K", "mdi:delta"),
+    "grouped": (None, "mdi:home-group"),
+    "paired": (None, "mdi:chart-timeline-variant"),
     "learning": (None, "mdi:school-outline"),
     "recommendation": ("°C", "mdi:chart-bell-curve"),
     "adjustment": ("K", "mdi:delta"),
@@ -39,6 +44,7 @@ class Simulation(DataUpdateCoordinator):
         super().__init__(hass, _LOGGER, name="Junkers simulation", config_entry=entry,
                          update_interval=timedelta(minutes=5), always_update=False)
         self.sources = sources
+        self.entry = entry
         self.rooms = rooms
         self.priority = set(entry.options.get("priority", []))
         self.west = set(entry.options.get("west", []))
@@ -178,7 +184,11 @@ class Simulation(DataUpdateCoordinator):
                                             self.options.get('goal',20.5)))
         if snapshot['incomplete'] and (learning.get('delta') or 0) < 0:
             learning.update(delta=0, recommendation=snapshot['target_c'])
-        return {"sample": snapshot, "report": report, "learning": learning}
+        snapshot['trial'] = trial(snapshot, zones, self.rooms.data or {}, learning, rows,
+                                  boiler.get('maximum'), self.options.get('watch'),
+                                  self.entry.runtime_data['mode'] == 'simulate')
+        paired = summary([*rows, snapshot], now.timestamp(), profile)
+        return {"sample": snapshot, "report": report, "learning": learning, "paired": paired}
 
 
 class SimulationSensor(CoordinatorEntity, SensorEntity):
@@ -210,7 +220,7 @@ class SimulationSensor(CoordinatorEntity, SensorEntity):
         if self.key == "reason" and buffer:
             self.async_on_remove(async_track_state_change_event(
                 self.hass, [buffer], self._buffer_changed))
-        if self.key in ("adjustment", "recommendation", "learning"):
+        if self.key in ("adjustment", "recommendation", "learning", "limited", "offset", "grouped"):
             self.async_on_remove(async_dispatcher_connect(
                 self.hass, self.entry.entry_id+"_learning_mode", self.async_write_ha_state))
 
@@ -228,6 +238,15 @@ class SimulationSensor(CoordinatorEntity, SensorEntity):
     def native_value(self):
         if not self.coordinator.data:
             return None
+        if self.key == "paired":
+            return self.coordinator.data["paired"]["samples"]
+        if self.key in ("limited", "offset", "grouped"):
+            if self.entry.runtime_data["mode"] != "simulate":
+                return None
+            decision = self.coordinator.data["sample"]["trial"]
+            if self.key == "grouped" and not decision.get("complete"):
+                return None
+            return decision.get(self.key)
         if self.key == "learning":
             return self.coordinator.data["learning"]["windows"]
         if self.key in ("recommendation", "adjustment"):
@@ -241,6 +260,10 @@ class SimulationSensor(CoordinatorEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         data = self.coordinator.data or {}
+        if self.key == "paired":
+            return data.get("paired")
+        if self.key == "grouped" and self.entry.runtime_data["mode"] == "simulate":
+            return data.get("sample", {}).get("trial")
         if self.key == "learning":
             return {k:v for k,v in data.get("learning", {}).items()
                     if k not in ("recommendation", "delta")}

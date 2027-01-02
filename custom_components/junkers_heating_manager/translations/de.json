@@ -46,6 +46,10 @@
       }
     },
     "sensor": {
+      "simulation_limited": {"name": "Junkers Vorlauf begrenzt simuliert"},
+      "simulation_offset": {"name": "Junkers begrenzte Korrektur"},
+      "simulation_grouped": {"name": "Junkers gemeinsame Heizphase"},
+      "simulation_paired": {"name": "Junkers Vergleich 48 h"},
       "monitor_hysteresis": {"name": "Speicherschaltspanne 72 h"},
       "simulation_learning": {"name": "Lernfenster 72 h"},
       "simulation_recommendation": {"name": "Lernkurve Vorlauf"},

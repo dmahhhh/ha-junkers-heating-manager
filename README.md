@@ -1,6 +1,14 @@
 # Junkers Heating Manager
 
-Version 0.8.2 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+Version 0.9.0 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+
+## Vorlauf und gemeinsame Heizphasen über 48 Stunden
+
+Im Modus „Lernen + Simulation“ wird die gelernte Abweichung vom aktuellen Soll auf ±1 K begrenzt. Die Korrektur startet mit maximal 0,5 K und ändert sich regulär höchstens alle 15 Minuten um 0,5 K. Die Gerätegrenze, fehlende Daten, ein Richtungswechsel oder Komfortbedarf können die Korrektur sofort zurücknehmen. Eine Änderung der realen Heizkurve wird nicht verzögert. Ohne gültige Lernempfehlung bleibt die Ausgabe leer.
+
+Parallel prüft das Modell bei vollständigen Daten und bestehendem Heizbedarf bis zu zwei zusätzliche Räume für maximal 15 Minuten. Der Abstand zwischen Phasenstarts beträgt bei durchgehender Beobachtung mindestens 30 Minuten. Ein Raum muss am Soll oder darunter liegen und bereits oder voraussichtlich in 15 Minuten mindestens 0,1 K zurückliegen. Die Schätzung verwendet den Temperaturtrend aus mindestens drei Ruhefenstern. Der überwachte Komfortraum, ausgeschaltete Räume und Sollwerte unter 16 °C bleiben von der zusätzlichen Gruppierung ausgenommen. Reale Anforderungen werden nie aufgeschoben. Bei möglicher Westsonne wird die Gruppierung pausiert.
+
+Die Simulation speichert ihre Entscheidungen im Recorder am Simulationsstatus. Der 48-Stunden-Vergleich wertet pro Fünf-Minuten-Intervall höchstens einen Punkt mit passendem Heizkurvenprofil aus. Für die Trefferquote zählen nur Vorschläge mit drei vollständigen Folgepunkten über rund 15 Minuten. Ein Treffer bedeutet eine später beobachtete Anforderung im vorgeschlagenen Raum. Das ist weder ein Nachweis über eingespartes Gas noch über vermiedene Brennerstarts. „Nur lernen“ pausiert neue Versuche. Ältere Daten ohne diese Entscheidungen werden nicht nachträglich als Simulation ausgegeben.
 
 ## Getrennte Lernreihen und Raumprognosen
 
