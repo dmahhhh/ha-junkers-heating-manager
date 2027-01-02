@@ -53,6 +53,8 @@ class RoomHistory(DataUpdateCoordinator):
                     action,
                 ))
             data[zone] = room_trends(samples, start.timestamp(), end.timestamp())
+            data[zone]["peak_goal"] = max((goal for _,_,goal,action in samples
+                if goal is not None and 5 <= goal <= 30 and action in ("heating","idle")), default=None)
         return data
 
 

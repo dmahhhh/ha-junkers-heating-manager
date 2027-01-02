@@ -73,6 +73,16 @@ def analyze(events, yesterday, today, end, max_step=0.10):
         if previous is not None:
             since, old = previous
             change = round(value - old, 6)
+            # Shadow check only. Never change accepted gas totals or allocate
+            # an uncertain gap to a particular burner cycle.
+            if since >= today and change > max_step:
+                dt = at-since
+                if 0 < dt <= 3600 and change <= 2.5*dt/3600 and not pending["gap"] and sum(
+                        pending[k] for k in ("heat","water","other")) > 0:
+                    flags["plausible"] += 1
+                    totals["candidate"] += change
+                else:
+                    totals["rejected"] += change
             if 0 < change <= max_step:
                 for key, start, finish in periods:
                     if start <= at < finish:
@@ -147,7 +157,11 @@ def analyze(events, yesterday, today, end, max_step=0.10):
         "no_demand": flags["no_demand"] if flags["assessed"] else None,
         "details": {
             "no_demand": {"assessed": flags["assessed"], "unknown": flags["unknown_demand"]},
-            "anomalies": {k: flags[k] for k in ("jump", "reset", "missing")},
+            "anomalies": dict(jump=flags["jump"],reset=flags["reset"],missing=flags["missing"],
+                              plausible=flags["plausible"], candidate_m3=round(totals["candidate"],3),
+                              rejected_m3=round(totals["rejected"],3),
+                              simulated_m3=round(totals["gas_today"]+totals["candidate"],3)
+                              if "gas_today" in valid else None),
             "hour_starts": {"coverage_percent": round(totals["hour_seen"] / 36, 1)},
             "pause": {"samples": len(pauses)},
             "duty": {"outside_bands": [

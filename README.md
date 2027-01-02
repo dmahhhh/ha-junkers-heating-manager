@@ -1,6 +1,16 @@
 # Junkers Heating Manager
 
-Version 0.8.1 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+Version 0.8.2 beobachtet in Stufe C0 die Heizzonen, den Brenner und einen optionalen Gaszähler. Die Integration sendet keine Befehle an Thermostate, MQTT oder die Therme.
+
+## Getrennte Lernreihen und Raumprognosen
+
+Für die Empfehlung zählen nur Abschnitte mit demselben Basispunkt, Endpunkt, Mindestvorlauf und manuellen Korrekturwert. Bei aktiver Übersteuerung oder fehlender Zuordnung pausiert die Empfehlung. Alte Messpunkte werden anhand der aufgezeichneten MQTT-Parameter eingeordnet. Schwankungen der Vorlaufgrenze bis 1 K sind innerhalb eines Fensters zulässig.
+
+Wenn Tado CE länger als 30 Minuten keine Daten liefert, dienen eindeutig über die Geräteseriennummer zugeordnete HomeKit-Thermostate als Ersatz. Alle Geräte einer Zone müssen frische, konsistente Werte liefern. Ein Quellenwechsel in einem Prioritätsraum beginnt ein neues Fenster. Fehlende Nebenräume sperren Absenkungen.
+
+Aus mindestens drei Aufheizfenstern wird eine lineare Restzeit bis zum Raumziel geschätzt. Die Nachtidee erlaubt maximal zwei Stunden Wiederaufheizung und 2 K Absenkung vom höchsten beobachteten Soll der letzten 72 Stunden. Im überwachten Raum gilt zusätzlich die Komfortreferenz als Untergrenze. Das sind hypothetische Werte, keine Zeitplanänderungen. Die Westwindanalyse vergleicht nächtliche Ruhephasen bei 225–315° mit anderen Windrichtungen ohne Kausalitätsannahme.
+
+Die Gasprüfung zeigt eine separate Variante. Sie zählt größere positive Sprünge bei beobachteter Brennzeit, lückenlosem Flammensignal und höchstens einer Stunde Abstand bis zur angenommenen Grenze von 2,5 m³/h anteilig zur Intervalllänge. Die bisherigen Gaswerte bleiben unverändert. Die Zeitprüfung bestätigt keine Zählerablesung.
 
 ## Warmwasser mit Speicher
 

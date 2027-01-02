@@ -48,8 +48,15 @@ def propose(boiler, rooms, priority, trends):
             calls[zone] = round(max(0, wanted - actual), 2)
     if not calls:
         return {"reason": "idle"}
-    weights = {z: gap * (1 if z in priority or not priority else 0.6)
-               for z, gap in calls.items()}
+    def weight(z):
+        if priority and z not in priority:
+            return .6
+        trend = trends.get(z, {})
+        rate = trend.get("warming")
+        if trend.get("warming_windows",0) >= 3 and rate is not None and rate < .5:
+            return 1.2
+        return 1
+    weights = {z: gap * weight(z) for z, gap in calls.items()}
     driver = max(weights, key=weights.get)
     gap = weights[driver]
     learned = trends.get(driver, {})
